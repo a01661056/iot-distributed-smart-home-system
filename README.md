@@ -18,9 +18,9 @@ The project separates device automation from central storage and visualization. 
 
 ## My Contributions
 
-- Designed the distributed communication flow and integrated the MQTT, REST, MySQL, and dashboard layers.
-- Developed the Python MQTT bridge, FastAPI data models and endpoints, persistence integration, and the dashboard-side telemetry and control flow.
-- Coordinated end-to-end integration with the embedded subsystem. Joaquín Ruenes Hernández developed both Arduino sketches.
+- Designed the distributed software architecture and integrated the embedded, messaging, backend, database, and dashboard layers.
+- Developed the Python MQTT worker, FastAPI endpoints and data models, and MySQL persistence.
+- Developed the Next.js frontend for live telemetry, historical charts, and remote actuator control.
 
 ## System Architecture
 
@@ -113,4 +113,8 @@ This is a local academic prototype. The API includes unauthenticated control and
 
 ## Team and Attribution
 
-Developed by Ricardo Morán Ávila, Joaquín Ruenes Hernández, and Rafael Tello Arenas. Ricardo Morán Ávila focused on software architecture and integration. Joaquín Ruenes Hernández developed both Arduino sketches. The team assembled, integrated, and demonstrated the system.
+- **Ricardo Morán Ávila** — Software architecture, MQTT-to-REST integration, FastAPI backend, MySQL persistence, Next.js dashboard, and system integration.
+- **Joaquín Ruenes Hernández** — Firmware for both Arduino controllers, including sensing, MQTT communication on the devices, local automation, and actuator control.
+- **Rafael Tello Arenas** — Helped build the physical smart-home structure.
+
+The team integrated and demonstrated the full system.

@@ -113,8 +113,8 @@ This is a local academic prototype. The API includes unauthenticated control and
 
 ## Team and Attribution
 
-- **Ricardo Morán Ávila** — Software architecture, MQTT-to-REST integration, FastAPI backend, MySQL persistence, Next.js dashboard, and system integration.
-- **Joaquín Ruenes Hernández** — Firmware for both Arduino controllers, including sensing, MQTT communication on the devices, local automation, and actuator control.
-- **Rafael Tello Arenas** — Helped build the physical smart-home structure.
+- **Ricardo Morán Ávila** - Software architecture, MQTT-to-REST integration, FastAPI backend, MySQL persistence, Next.js dashboard, and system integration.
+- **Joaquín Ruenes Hernández** - Firmware for both Arduino controllers, including sensing, MQTT communication on the devices, local automation, and actuator control.
+- **Rafael Tello Arenas** - Helped build the physical smart-home structure.
 
 The team integrated and demonstrated the full system.

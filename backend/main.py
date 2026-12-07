@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -25,6 +27,7 @@ from dtos import (
 )
 
 from repositories import (
+    open_database_connection,
     TemperaturaRepository,
     PresionRepository,
     LuzRepository,
@@ -58,8 +61,8 @@ app.add_middleware(
 )
 
 
-MQTT_BROKER = "test.mosquitto.org"
-MQTT_PORT = 1883
+MQTT_BROKER = os.environ.get("MQTT_HOST", "127.0.0.1")
+MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
 
 mqtt_client = mqtt.Client()
 
@@ -300,14 +303,7 @@ def get_elevador()->list[ElevadorDTO]:
 
 @app.post("/admin/reset")
 def reset_database():
-    import mysql.connector
-
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Vaquero88214%",
-        database="casa"
-    )
+    conn = open_database_connection()
     cursor = conn.cursor()
 
     try:

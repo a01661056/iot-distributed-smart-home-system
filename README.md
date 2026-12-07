@@ -1,140 +1,115 @@
-# IoT Distributed Smart Home System (Arduino, FastAPI, MQTT, Next.js)
+# IoT Distributed Smart Home System
 
-A distributed smart home automation system that integrates embedded hardware, real-time MQTT communication, a FastAPI backend, MySQL persistence, and a Next.js monitoring dashboard.
+A physical smart-home demonstrator with Arduino sensing and actuation, MQTT messaging, a FastAPI and MySQL backend, and a Next.js dashboard.
 
-This project demonstrates full-stack IoT system design, event-driven architecture, and real-time communication between embedded devices, backend services, and user interfaces.
+![Physical smart-home model and connected devices](assets/physical-prototype.jpg)
 
----
+[Watch on YouTube](https://youtu.be/fEgXwqgo7SM)
 
-## Collaboration
+## Project Overview
 
-This project was developed collaboratively as part of an academic project focused on IoT system integration and distributed architectures.
+The project separates device automation from central storage and visualization. The Arduino handles local sensors and actuators. MQTT carries telemetry and remote commands. The backend stores timestamped events in MySQL, and the dashboard reads that history and issues control requests.
 
-Developed with:
-- Ricardo Morán Ávila
-- Joaquín Ruenes Hernández
-- Rafael Tello Arenas
+## Project Highlights
 
----
+- Environmental telemetry includes temperature, pressure, light, and rain. Device and event streams include motion, NFC access, windows, lighting, door, and elevator activity.
+- A Python worker bridges asynchronous MQTT messages to typed REST endpoints.
+- The dashboard polls the REST API for current readings and recent history. Remote actions travel back through MQTT.
 
-## Key Contributions
+## My Contributions
 
-- Designed and implemented a distributed IoT architecture connecting an Arduino-based edge device, MQTT broker, FastAPI backend, MySQL database, and Next.js frontend  
-- Built a Python MQTT worker that subscribes to telemetry topics, parses heterogeneous payloads, and bridges MQTT messaging into REST requests  
-- Developed a FastAPI backend with DTO and repository layers for sensor ingestion, historical event storage, data retrieval, and remote device control  
-- Implemented a real-time dashboard in Next.js for monitoring environmental data, access activity, lighting, windows, elevator state, and movement events  
-- Integrated local embedded automation logic so the physical system could continue reacting even if backend services were unavailable  
-- Coordinated multi-service startup and communication across database, backend, MQTT worker, edge device, and frontend  
-
----
-
-## My Role
-
-My primary contribution focused on system architecture design and integration across the full IoT stack.
-
-I was responsible for designing and implementing the communication flow between the Arduino edge device, MQTT broker, backend services, database, and frontend dashboard. This included building the MQTT-to-REST bridge, designing backend data models, and ensuring reliable end-to-end data flow across asynchronous and synchronous components.
-
-I also worked on handling real-world challenges such as MQTT latency, I2C communication issues, database reliability, and maintaining system functionality through partial failures using local embedded logic.
-
----
+- Designed the distributed communication flow and integrated the MQTT, REST, MySQL, and dashboard layers.
+- Developed the Python MQTT bridge, FastAPI data models and endpoints, persistence integration, and the dashboard-side telemetry and control flow.
+- Coordinated end-to-end integration with the embedded subsystem. Joaquín Ruenes Hernández developed the Arduino firmware.
 
 ## System Architecture
 
-- Arduino-based edge device for sensor acquisition, actuator control, and local automation  
-- MQTT broker for publish/subscribe communication  
-- Python MQTT worker translating telemetry into backend API requests  
-- FastAPI backend exposing ingestion, query, and control endpoints  
-- MySQL database storing historical system events  
-- Next.js dashboard for real-time monitoring and control  
+| Layer | Responsibility |
+| --- | --- |
+| Arduino edge | Sensor acquisition, local automation, and actuator control |
+| MQTT broker and worker | Device messaging, payload parsing, and posting typed measurements to the API |
+| FastAPI and MySQL | Telemetry ingestion, historical queries, and publishing control requests |
+| Next.js | Current readings, historical charts, and remote controls |
 
-This architecture demonstrates integration across embedded systems, messaging infrastructure, backend services, and frontend visualization.
+## Technology Stack
 
----
+| Area | Technologies |
+| --- | --- |
+| Devices and messaging | Arduino, sensors and actuators, NFC, MQTT |
+| Services and storage | Python, Paho MQTT, FastAPI, Pydantic, MySQL |
+| Dashboard | Next.js, React, TypeScript, Axios, Recharts |
 
-## Demo & Documentation
+## Technical Implementation
 
-- Demo Video: https://youtu.be/fEgXwqgo7SM  
+### Telemetry from sensors to the dashboard
 
----
+1. The edge device publishes under `EQ7/HomeX/…`. The [MQTT worker](backend/mqtt_worker.py) subscribes to known telemetry topics and maps each payload to its expected string, Boolean, integer, or floating-point representation.
+2. The worker issues HTTP POST requests to [FastAPI](backend/main.py). Pydantic models define the API payloads. The [repository layer](backend/repositories.py) writes records and reads measurement and event history from MySQL.
+3. The [dashboard](frontend/app/page.tsx) queries REST endpoints every three seconds. It derives current values from the latest records and uses Recharts for historical plots.
 
-## Main Features
+### Control from the dashboard to the device
 
-- Real-time telemetry ingestion from physical sensors  
-- Historical storage of environmental and interaction data  
-- Remote control of devices through backend-triggered MQTT commands  
-- NFC-based access logging  
-- Real-time dashboard visualization  
-- Local automation for resilient system behavior  
+A dashboard action posts a value to a `/control/…` endpoint. FastAPI validates the requested value and publishes a command to the corresponding MQTT topic. The Arduino applies the action when it receives the command. The API response reports publication intent. Device telemetry provides the observable state after control, and the software has no command acknowledgment protocol.
 
----
+<table>
+  <tr><th>Telemetry and dashboard</th><th>Physical system demonstration</th></tr>
+  <tr>
+    <td width="50%"><img src="assets/dashboard.jpg" alt="Next.js dashboard displaying measurements from the home model"></td>
+    <td width="50%"><img src="assets/device-operation.jpg" alt="Devices and actuators in the smart-home demonstrator"></td>
+  </tr>
+</table>
 
-## Startup Flow
+## Run the Software
 
-1. Start MySQL  
-2. Initialize database schema  
-3. Run FastAPI backend  
-4. Run MQTT worker  
-5. Start Arduino edge device  
-6. Launch Next.js frontend  
+Start a local MQTT broker and a MySQL server with the original `casa` tables. The original SQL provisioning export is absent from this repository. [Repository queries](backend/repositories.py) define the expected table and column names. Full device integration also requires the [original Arduino firmware](arduino/README.md).
 
----
+Set `MYSQL_USER` and `MYSQL_PASSWORD` in the backend process environment using your local account. Optional variables are `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MQTT_HOST`, and `MQTT_PORT`. Defaults point to local MySQL and MQTT services. The worker also accepts `SMART_HOME_API_URL`.
 
-## Repository Structure
+```sh
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
 
-- `backend/main.py`: FastAPI backend  
-- `backend/mqtt_worker.py`: MQTT bridge  
-- `backend/repositories.py`: Database access layer  
-- `backend/dtos.py`: API models  
-- `frontend/app/page.tsx`: Dashboard UI  
-- `frontend/app/layout.tsx`: App layout  
-- `frontend/package.json`: Frontend dependencies  
+In a second terminal, use the same environment and start the worker.
 
----
+```sh
+cd backend
+source .venv/bin/activate
+python mqtt_worker.py
+```
 
-## Hardware/Software Stack
+In a third terminal, run the frontend. Open `http://localhost:3000` on the same computer as the backend.
 
-- Embedded platform: Arduino  
-- Protocol: MQTT  
-- Backend: FastAPI (Python)  
-- Database: MySQL  
-- Frontend: Next.js + React  
-- Architecture: Event-driven + distributed system  
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
----
+## Functional Validation
 
-## Data Flow
+The original demonstration shows measurements and device controls on the physical model. A local software check published a synthetic temperature over MQTT, verified persistence and REST readback, and observed a window command on the broker. The Next.js production build completed. The dashboard is a polling client, so the demo establishes feature behavior without quantifying delivery latency, packet loss, or availability.
 
-### Telemetry Pipeline
-1. Arduino reads sensors  
-2. Publishes data via MQTT  
-3. MQTT worker processes messages  
-4. Sends HTTP requests to backend  
-5. Backend stores data in MySQL  
-6. Frontend retrieves and displays data  
+## Engineering Challenges and Trade-offs
 
-### Control Pipeline
-1. User triggers action in dashboard  
-2. Frontend calls backend endpoint  
-3. Backend publishes MQTT command  
-4. Arduino executes physical action  
+MQTT keeps device traffic independent from the REST data model. The bridge makes data types explicit before persistence. Periodic REST reads provide history and a predictable refresh interval with a simpler client. Arduino-side automation can continue independently of the dashboard. Remote visibility and control depend on the broker and services being reachable.
 
----
+## Limitations and Future Work
 
-## Engineering Challenges
+This is a local academic prototype. The API includes unauthenticated control and reset routes and belongs on an isolated development network. The repository's software can be inspected and built independently. Reproducing the original end-to-end system requires the Arduino source and database setup. Command acknowledgment and reproducible provisioning would be useful extensions.
 
-- Designing a distributed architecture instead of a monolithic system  
-- Bridging asynchronous MQTT with REST APIs  
-- Persisting heterogeneous IoT data  
-- Coordinating real-time communication across multiple services  
-- Handling hardware-level issues (I2C failures, sensor noise)  
-- Managing latency and reliability in MQTT communication  
+## Repository Guide
 
----
+| Directory | Contents |
+| --- | --- |
+| [backend](backend/) | MQTT worker, FastAPI endpoints, DTOs, and MySQL repositories |
+| [frontend](frontend/) | Next.js dashboard and REST controls |
+| [arduino](arduino/) | Firmware attribution and availability |
+| [assets](assets/) | Original prototype and dashboard imagery |
 
-## Notes
+## Team and Attribution
 
-- Source code is in Spanish; documentation is in English  
-- Embedded firmware is not included in this repository  
-- This repository is intended for portfolio and CV presentation  
-
----
+Developed by Ricardo Morán Ávila, Joaquín Ruenes Hernández, and Rafael Tello Arenas. Ricardo Morán Ávila focused on software architecture and integration. Joaquín Ruenes Hernández developed the Arduino code. The team assembled, integrated, and demonstrated the system.

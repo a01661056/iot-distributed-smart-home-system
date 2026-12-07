@@ -1,20 +1,22 @@
+import os
 from datetime import datetime
 import mysql.connector
 from mysql.connector import Error
 
 
-class BaseRepository:
-    def __init__(self):
-        self.config = {
-            "host": "localhost",
-            "user": "root",
-            "password": "Vaquero88214%",
-            "database": "casa",
-            "port": 3306
-        }
+def open_database_connection():
+    return mysql.connector.connect(
+        host=os.environ.get("MYSQL_HOST", "127.0.0.1"),
+        port=int(os.environ.get("MYSQL_PORT", "3306")),
+        user=os.environ["MYSQL_USER"],
+        password=os.environ["MYSQL_PASSWORD"],
+        database=os.environ.get("MYSQL_DATABASE", "casa"),
+    )
 
+
+class BaseRepository:
     def get_connection(self):
-        return mysql.connector.connect(**self.config)
+        return open_database_connection()
 
 
 # ---------- BOTON ELEVADOR ----------

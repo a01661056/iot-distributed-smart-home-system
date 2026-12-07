@@ -15,3 +15,7 @@ out/
 
 # Large local media not suitable for standard GitHub pushes
 *.MOV
+
+# Local service configuration
+.env
+.env.*

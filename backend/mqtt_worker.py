@@ -1,7 +1,11 @@
+import os
+
 import paho.mqtt.client as mqtt
 import requests
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = os.environ.get("SMART_HOME_API_URL", "http://127.0.0.1:8000").rstrip("/")
+MQTT_HOST = os.environ.get("MQTT_HOST", "127.0.0.1")
+MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
 
 # Mapeo: topic MQTT -> configuración para FastAPI
 SENSORS = {
@@ -152,8 +156,8 @@ def main():
     client.on_connect = on_connect
     client.on_message = on_message
 
-    print("Conectando a test.mosquitto.org:1883")
-    client.connect("test.mosquitto.org", 1883, 60)
+    print(f"Conectando a {MQTT_HOST}:{MQTT_PORT}")
+    client.connect(MQTT_HOST, MQTT_PORT, 60)
     client.loop_forever()
 
 

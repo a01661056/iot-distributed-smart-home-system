@@ -19,3 +19,8 @@ out/
 # Local service configuration
 .env
 .env.*
+
+# Original classroom sketches and per-device private setup
+/arduino/Codigo1MQTTFinal.ino
+/arduino/Codigo2MQTTFinal.ino
+/arduino/*/LocalConfig.h
